@@ -55,7 +55,8 @@ class ModelTrainer:
                                 devices="0",
                                 verbose=False
                 ),
-                "ADA boost Regressor": AdaBoostRegressor(),
+                "ADA boost Regr"
+                "essor": AdaBoostRegressor(),
                 "K-Neighbour Regressor": KNeighborsRegressor(),
 
 

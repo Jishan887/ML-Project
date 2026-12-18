@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart — Student Performance Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+</head>
+<body>
+  <div class="app-viewport">
+    <div class="app-shell">
+
+      <!-- Dual-Tone Indigo Left Navigation -->
+      <aside class="sidebar-wrapper" id="sidebar-wrapper" aria-label="Primary Navigation">
+        <div class="icon-rail">
+          <button type="button" class="rail-btn {% if active_page == 'dashboard' %}is-active{% endif %}" data-view-target="dashboard" title="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+          <button type="button" class="rail-btn {% if active_page == 'predictor' %}is-active{% endif %}" data-view-target="predictor" title="Score Predictor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          </button>
+          <button type="button" class="rail-btn" data-view-target="schedule" title="Schedule">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </button>
+          <button type="button" class="rail-btn" data-view-target="materials" title="ML Pipeline & Materials">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+          <button type="button" class="rail-btn" data-view-target="forum" title="Mentor Forum">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button type="button" class="rail-btn" data-view-target="assessments" title="Cohort Assessments">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+          </button>
+          <button type="button" class="rail-btn" data-view-target="settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="{{ url_for('index') }}" class="brand-mark">
+            <span class="brand-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            <span>Smart</span>
+          </a>
+
+          <div class="nav-list">
+            <button type="button" class="nav-item {% if active_page == 'dashboard' %}is-active{% endif %}" data-view-target="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" class="nav-item {% if active_page == 'predictor' %}is-active{% endif %}" data-view-target="predictor">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              <span>Predictor</span>
+            </button>
+            <button type="button" class="nav-item" data-view-target="schedule">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+              <span>Schedule</span>
+            </button>
+            <button type="button" class="nav-item" data-view-target="materials">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Materials</span>
+            </button>
+            <button type="button" class="nav-item" data-view-target="forum">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Forum</span>
+            </button>
+            <button type="button" class="nav-item" data-view-target="assessments">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+              <span>Assessments</span>
+            </button>
+            <button type="button" class="nav-item" data-view-target="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+          </div>
+
+          <div class="sidebar-footer">
+            <a href="{{ url_for('index') }}" class="logout-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="main-area">
+        <!-- Top Header Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="search-box">
+              <input type="search" id="dashboard-search" placeholder="Search mentors, lessons, or cohorts..." aria-label="Search dashboard" />
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" class="lang-pill" data-toast="Dataset: {{ stats.total_students }} student exam records loaded">
+              <span>ENG</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <button type="button" class="icon-action-btn" title="Messages" data-toast="2 mentor feedback notes on your Reading & Writing prep">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </button>
+
+            <button type="button" class="icon-action-btn" title="Notifications" data-toast="Model ready: LinearRegression (19 transformed features)">
+              <span class="badge-dot"></span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+
+            <button type="button" class="profile-chip" data-view-target="settings">
+              <span class="avatar-circle">GS</span>
+              <span class="profile-name">Grace Stanley</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section class="view-section {% if active_page == 'dashboard' %}is-active{% endif %}" data-view="dashboard">
+          <div class="dashboard-grid">
+            <!-- Left / Center Primary Column -->
+            <div class="col-primary">
+              <!-- Welcome Hero Banner -->
+              <div class="card hero-card">
+                <div class="hero-copy">
+                  <h1 class="hero-title">Hello Grace!</h1>
+                  <p class="hero-subtitle">
+                    You have 3 new exam insights across {{ stats.total_students }} student records.
+                    Ready to estimate your Math score?
+                  </p>
+                  <div class="hero-actions">
+                    <button type="button" class="btn-primary-pill" data-view-target="predictor">
+                      <span>Predict Math Score</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                    <button type="button" class="text-link" data-view-target="assessments">review it</button>
+                  </div>
+                </div>
+
+                <!-- Custom Student-at-Desk SVG Illustration matching Reference -->
+                <div class="hero-illustration" aria-hidden="true">
+                  <svg viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="deskTop" x1="40" y1="115" x2="225" y2="115" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#4A5FD9"/>
+                        <stop offset="1" stop-color="#3546A6"/>
+                      </linearGradient>
+                      <linearGradient id="shirtGrad" x1="125" y1="78" x2="170" y2="120" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#C6CCF7"/>
+                        <stop offset="1" stop-color="#8B96E8"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Spark lines -->
+                    <path d="M84 55L76 47M90 50L87 40M96 54L103 46" stroke="#3E51B5" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Potted plant -->
+                    <ellipse cx="44" cy="173" rx="14" ry="4" fill="#DFE5F5"/>
+                    <path d="M36 156H52L49.5 172H38.5L36 156Z" fill="#6378EA"/>
+                    <ellipse cx="44" cy="147" rx="6" ry="12" fill="#2E9E73"/>
+                    <ellipse cx="38" cy="150" rx="4.5" ry="9" transform="rotate(-18 38 150)" fill="#45BE8D"/>
+                    <!-- Chair -->
+                    <path d="M132 142H164" stroke="#2D3B8E" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M148 142V168M133 171L148 164L163 171" stroke="#2D3B8E" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Student Legs -->
+                    <path d="M136 122L123 152L115 162" stroke="#3D52CA" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M158 122L173 152L181 162" stroke="#3D52CA" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                    <ellipse cx="112" cy="166" rx="8" ry="4.5" fill="#7D8DF0"/>
+                    <ellipse cx="184" cy="166" rx="8" ry="4.5" fill="#7D8DF0"/>
+                    <!-- Desk Legs & Top -->
+                    <rect x="74" y="118" width="6" height="54" rx="3" fill="#3546A6"/>
+                    <rect x="210" y="118" width="6" height="54" rx="3" fill="#3546A6"/>
+                    <rect x="64" y="112" width="162" height="8" rx="4" fill="url(#deskTop)"/>
+                    <!-- Student Torso & Arms -->
+                    <path d="M126 112L114 96" stroke="#F6C8B6" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M162 84L185 45" stroke="#F6C8B6" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="186" cy="43" r="6" fill="#F6C8B6"/>
+                    <path d="M128 84C128 76 135 72 148 72C160 72 167 78 167 86L164 113H131L128 84Z" fill="url(#shirtGrad)"/>
+                    <!-- Head & Hat -->
+                    <circle cx="147" cy="56" r="14" fill="#F8CFC0"/>
+                    <path d="M126 48C136 42 158 42 168 48L158 34C152 30 142 30 136 34L126 48Z" fill="#7C565E"/>
+                    <circle cx="142" cy="56" r="1.6" fill="#2A2F45"/>
+                    <circle cx="152" cy="56" r="1.6" fill="#2A2F45"/>
+                    <path d="M144 61C146 63 149 63 151 61" stroke="#2A2F45" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- Monitor & Laptop -->
+                    <rect x="74" y="64" width="44" height="32" rx="4" fill="#323B58"/>
+                    <rect x="77" y="67" width="38" height="25" rx="2" fill="#E6ECFB"/>
+                    <rect x="92" y="96" width="8" height="16" fill="#8C97B8"/>
+                    <rect x="85" y="109" width="22" height="3" rx="1.5" fill="#6F7AA0"/>
+                    <path d="M174 112L182 86H213L205 112H174Z" fill="#E95D76"/>
+                    <rect x="166" y="109" width="32" height="3.5" rx="1.5" fill="#C43B55"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Middle Analytics Row: Performance + Cohort Rates -->
+              <div class="analytics-row">
+                <!-- Performance Card -->
+                <div class="card">
+                  <div class="section-heading-row">
+                    <h2 class="card-title">Performance</h2>
+                    <select class="filter-select" id="perf-metric-select" aria-label="Select subject metric">
+                      <option value="math" selected>Math Score</option>
+                      <option value="reading">Reading Score</option>
+                      <option value="writing">Writing Score</option>
+                    </select>
+                  </div>
+
+                  <div class="best-metric-row">
+                    <div>
+                      <div class="best-label">Top cohort average:</div>
+                      <div class="best-value-wrap">
+                        <span class="best-score" id="perf-best-score">{{ stats.by_parent_edu[0].math if stats.by_parent_edu else 69.7 }}</span>
+                        <span class="best-caption" id="perf-best-caption">Master's Degree · Math score avg</span>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-outline-pill" data-view-target="assessments">All cohorts</button>
+                  </div>
+
+                  <div class="bar-chart" id="performance-bar-chart">
+                    {% set label_lines = {
+                      "Master's Degree": "Master's<br>degree",
+                      "Bachelor's Degree": "Bachelor's<br>degree",
+                      "Associate's Degree": "Associate's<br>degree",
+                      "Some College": "Some<br>college",
+                      "Some High School": "Some high<br>school",
+                      "High School": "High<br>school"
+                    } %}
+                    {% for item in stats.by_parent_edu %}
+                    <div class="bar-col" title="{{ item.label }}: {{ item.math }} avg math score">
+                      <span class="bar-score">{{ item.math }}</span>
+                      <div class="bar-track">
+                        <div class="bar-fill" style="height: {{ item.math }}%;"></div>
+                      </div>
+                      <span class="bar-label">{{ label_lines.get(item.label, item.label)|safe }}</span>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <!-- Cohort Rates (Donut Rings) Card -->
+                <div class="card">
+                  <div class="section-heading-row">
+                    <h2 class="card-title">Cohort rates</h2>
+                    <span class="filter-select" style="pointer-events:none; background-image:none; padding-right:12px;">1,000 rows</span>
+                  </div>
+
+                  {% set rings = [
+                    {"pct": stats.pass_reading, "label": "Reading pass (60+)"},
+                    {"pct": stats.pass_writing, "label": "Writing pass (60+)"},
+                    {"pct": stats.pass_math, "label": "Math pass (60+)"},
+                    {"pct": stats.standard_lunch_pct, "label": "Standard lunch"},
+                    {"pct": stats.prep_completed_pct, "label": "Test prep done"},
+                    {"pct": stats.high_achievers_pct, "label": "Honors avg (80+)"}
+                  ] %}
+                  <div class="donut-grid">
+                    {% for r in rings %}
+                    {% set dashoffset = 175.93 * (1 - (r.pct / 100)) %}
+                    <div class="donut-item">
+                      <div class="donut-ring">
+                        <svg viewBox="0 0 68 68">
+                          <circle class="donut-track" cx="34" cy="34" r="28"></circle>
+                          <circle class="donut-progress" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="{{ dashoffset|round(2) }}"></circle>
+                        </svg>
+                        <span class="donut-pct">{{ r.pct }}%</span>
+                      </div>
+                      <span class="donut-label">{{ r.label }}</span>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Linked Teachers / Academic Mentors -->
+              <div class="card" style="background: transparent; box-shadow: none; padding: 4px 2px 0;">
+                <div class="card-header">
+                  <h2 class="card-title">Linked Teachers</h2>
+                  <button type="button" class="text-link" data-view-target="forum">See all</button>
+                </div>
+
+                <div class="mentors-list">
+                  <div class="mentor-card" data-searchable="Mary Johnson mentor Mathematics Modeling">
+                    <div class="mentor-meta">
+                      <div class="mentor-avatar" style="background: linear-gradient(135deg, #5c72ec, #3b4cb0);">MJ</div>
+                      <div>
+                        <p class="mentor-name">Mary Johnson (mentor)</p>
+                        <p class="mentor-role">Mathematics &amp; Regression Modeling</p>
+                      </div>
+                    </div>
+                    <div class="mentor-actions">
+                      <button type="button" class="mini-circle-btn" title="Email Mary Johnson" data-toast="Drafting study check-in to Mary Johnson">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                      </button>
+                      <button type="button" class="mini-circle-btn" title="Call Mary Johnson" data-toast="Office hours available Thu 11:00 AM">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mentor-card" data-searchable="James Brown Reading Writing Test Prep">
+                    <div class="mentor-meta">
+                      <div class="mentor-avatar" style="background: linear-gradient(135deg, #43b581, #278058);">JB</div>
+                      <div>
+                        <p class="mentor-name">James Brown</p>
+                        <p class="mentor-role">Reading &amp; Writing Exam Prep</p>
+                      </div>
+                    </div>
+                    <div class="mentor-actions">
+                      <button type="button" class="mini-circle-btn" title="Email James Brown" data-toast="Drafting prep review request to James Brown">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                      </button>
+                      <button type="button" class="mini-circle-btn" title="Call James Brown" data-toast="Test Prep Lab open daily 2:00 PM">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Secondary Column -->
+            <div class="col-secondary">
+              <!-- Calendar Timeline Card -->
+              <div class="card">
+                <div class="card-header" style="margin-bottom: 6px;">
+                  <div>
+                    <h2 class="card-title">Calendar</h2>
+                    <div class="calendar-subtitle">4 study blocks today</div>
+                  </div>
+                  <button type="button" class="filter-select" data-view-target="schedule">Today</button>
+                </div>
+
+                <div class="timeline-list">
+                  <div class="timeline-row" data-searchable="10:00 Math Score Lab Linear Regression">
+                    <span class="timeline-hour">10:00</span>
+                    <div class="timeline-event is-highlighted">
+                      <span class="event-badge-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                      </span>
+                      <div>
+                        <p class="timeline-event-title">Math Score Predictor</p>
+                        <div class="timeline-event-time">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                          <span>9:45 - 10:30 · Live Model</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="timeline-divider">
+                    <span></span>
+                    <div class="dashed-line"></div>
+                  </div>
+
+                  <div class="timeline-row" data-searchable="11:00 Reading Comprehension Drill">
+                    <span class="timeline-hour">11:00</span>
+                    <div class="timeline-event">
+                      <span class="event-badge-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                      </span>
+                      <div>
+                        <p class="timeline-event-title">Reading Strategy Lab</p>
+                        <div class="timeline-event-time">11:00 - 11:40 · Avg {{ stats.avg_reading }}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="timeline-row" data-searchable="12:00 Writing Workshop">
+                    <span class="timeline-hour">12:00</span>
+                    <div class="timeline-event">
+                      <span class="event-badge-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      </span>
+                      <div>
+                        <p class="timeline-event-title">Writing Workshop</p>
+                        <div class="timeline-event-time">12:00 - 12:45 · Avg {{ stats.avg_writing }}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="timeline-row" data-searchable="13:30 Test Prep Assessment">
+                    <span class="timeline-hour">13:30</span>
+                    <div class="timeline-event">
+                      <span class="event-badge-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                      </span>
+                      <div>
+                        <p class="timeline-event-title">Test Prep Review</p>
+                        <div class="timeline-event-time">13:45 - 14:30 · +5.6 Math Lift</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upcoming Events / Insights Card -->
+              <div class="card" style="background: transparent; box-shadow: none; padding: 4px 2px 0;">
+                <div class="card-header">
+                  <h2 class="card-title">Upcoming events</h2>
+                  <button type="button" class="text-link" data-view-target="assessments">See all</button>
+                </div>
+
+                <div class="upcoming-list">
+                  <div class="upcoming-card" data-searchable="Math Score Predictor Linear Regression">
+                    <div class="upcoming-thumb" style="background: linear-gradient(135deg, #27325b, #4c62d6);">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div class="upcoming-body">
+                      <p class="upcoming-title">Run live Math Score Prediction for your profile</p>
+                      <div class="upcoming-meta">Linear Regression · 7 Inputs</div>
+                    </div>
+                    <button type="button" class="mini-circle-btn" data-view-target="predictor" title="Open Predictor">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="upcoming-card" data-searchable="Test Prep Completion Impact Cohort">
+                    <div class="upcoming-thumb" style="background: linear-gradient(135deg, #1b7f6e, #3ac39b);">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <div class="upcoming-body">
+                      <p class="upcoming-title">Cohort Benchmark: Group E &amp; Test Prep</p>
+                      <div class="upcoming-meta">{{ stats.total_students }} Students · Avg {{ stats.avg_math }} Math</div>
+                    </div>
+                    <button type="button" class="mini-circle-btn" data-view-target="assessments" title="View Benchmarks">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MATH SCORE PREDICTOR ==================== -->
+        <section class="view-section {% if active_page == 'predictor' %}is-active{% endif %}" data-view="predictor">
+          <div class="predictor-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Student Exam Performance Predictor</h2>
+                  <div class="calendar-subtitle">Predict Math Score using the trained ML pipeline (`artifacts/model.pkl`)</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn-outline-pill" id="preset-high-btn">High Achiever</button>
+                  <button type="button" class="btn-outline-pill" id="preset-median-btn">Median Sample</button>
+                </div>
+              </div>
+
+              {% if error %}
+              <div class="alert-banner is-error">{{ error }}</div>
+              {% endif %}
+
+              <form id="predictor-form" action="{{ url_for('predict_datapoint') }}" method="post" class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="gender">Gender</label>
+                  <select class="form-control" id="gender" name="gender" required>
+                    <option value="" disabled {% if not form_data.get('gender') %}selected{% endif %}>Select Gender</option>
+                    <option value="female" {% if form_data.get('gender') == 'female' %}selected{% endif %}>Female</option>
+                    <option value="male" {% if form_data.get('gender') == 'male' %}selected{% endif %}>Male</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="ethnicity">Race or Ethnicity</label>
+                  <select class="form-control" id="ethnicity" name="ethnicity" required>
+                    <option value="" disabled {% if not form_data.get('race_ethnicity') %}selected{% endif %}>Select Ethnicity</option>
+                    <option value="group A" {% if form_data.get('race_ethnicity') == 'group A' %}selected{% endif %}>Group A</option>
+                    <option value="group B" {% if form_data.get('race_ethnicity') == 'group B' %}selected{% endif %}>Group B</option>
+                    <option value="group C" {% if form_data.get('race_ethnicity') == 'group C' %}selected{% endif %}>Group C</option>
+                    <option value="group D" {% if form_data.get('race_ethnicity') == 'group D' %}selected{% endif %}>Group D</option>
+                    <option value="group E" {% if form_data.get('race_ethnicity') == 'group E' %}selected{% endif %}>Group E</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="parental_level_of_education">Parental Level of Education</label>
+                  <select class="form-control" id="parental_level_of_education" name="parental_level_of_education" required>
+                    <option value="" disabled {% if not form_data.get('parental_level_of_education') %}selected{% endif %}>Select Education Level</option>
+                    <option value="associate's degree" {% if form_data.get('parental_level_of_education') == "associate's degree" %}selected{% endif %}>Associate's degree</option>
+                    <option value="bachelor's degree" {% if form_data.get('parental_level_of_education') == "bachelor's degree" %}selected{% endif %}>Bachelor's degree</option>
+                    <option value="high school" {% if form_data.get('parental_level_of_education') == "high school" %}selected{% endif %}>High school</option>
+                    <option value="master's degree" {% if form_data.get('parental_level_of_education') == "master's degree" %}selected{% endif %}>Master's degree</option>
+                    <option value="some college" {% if form_data.get('parental_level_of_education') == "some college" %}selected{% endif %}>Some college</option>
+                    <option value="some high school" {% if form_data.get('parental_level_of_education') == "some high school" %}selected{% endif %}>Some high school</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="lunch">Lunch Type</label>
+                  <select class="form-control" id="lunch" name="lunch" required>
+                    <option value="" disabled {% if not form_data.get('lunch') %}selected{% endif %}>Select Lunch Type</option>
+                    <option value="standard" {% if form_data.get('lunch') == 'standard' %}selected{% endif %}>Standard</option>
+                    <option value="free/reduced" {% if form_data.get('lunch') == 'free/reduced' %}selected{% endif %}>Free / Reduced</option>
+                  </select>
+                </div>
+
+                <div class="form-group is-full">
+                  <label class="form-label" for="test_preparation_course">Test Preparation Course</label>
+                  <select class="form-control" id="test_preparation_course" name="test_preparation_course" required>
+                    <option value="" disabled {% if not form_data.get('test_preparation_course') %}selected{% endif %}>Select Test Prep Status</option>
+                    <option value="completed" {% if form_data.get('test_preparation_course') == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="none" {% if form_data.get('test_preparation_course') == 'none' %}selected{% endif %}>None</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="reading_score">
+                    <span>Reading Score (0–100)</span>
+                    <span class="score-badge" id="reading_badge">{{ form_data.get('reading_score', 72)|int }} / 100</span>
+                  </label>
+                  <input class="form-control" type="number" id="reading_score" name="reading_score" min="0" max="100" step="1" value="{{ form_data.get('reading_score', 72)|int }}" required />
+                  <input class="score-slider" type="range" id="reading_range" min="0" max="100" value="{{ form_data.get('reading_score', 72)|int }}" aria-label="Reading score slider" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="writing_score">
+                    <span>Writing Score (0–100)</span>
+                    <span class="score-badge" id="writing_badge">{{ form_data.get('writing_score', 74)|int }} / 100</span>
+                  </label>
+                  <input class="form-control" type="number" id="writing_score" name="writing_score" min="0" max="100" step="1" value="{{ form_data.get('writing_score', 74)|int }}" required />
+                  <input class="score-slider" type="range" id="writing_range" min="0" max="100" value="{{ form_data.get('writing_score', 74)|int }}" aria-label="Writing score slider" />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary-pill" id="predict-submit-btn">Predict Math Score</button>
+                  <button type="button" class="btn-outline-pill" data-view-target="dashboard">Back to Dashboard</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Prediction Result Gauge -->
+            <div class="card result-card">
+              <div class="card-header" style="width:100%; margin-bottom:0;">
+                <h2 class="card-title">Predicted Result</h2>
+                <span class="filter-select" style="pointer-events:none; background-image:none; padding-right:12px;">Math Score</span>
+              </div>
+
+              <div class="gauge-wrap">
+                <svg viewBox="0 0 178 178">
+                  <defs>
+                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#5d73ee" />
+                      <stop offset="100%" stop-color="#3a4db3" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="gauge-track" cx="89" cy="89" r="74"></circle>
+                  <circle class="gauge-arc" id="gauge-arc" cx="89" cy="89" r="74" stroke-dasharray="464.96" stroke-dashoffset="464.96"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-score" id="predicted-score-value" {% if results is not none %}data-initial-score="{{ results }}"{% endif %}>
+                    {% if results is not none %}{{ "%.1f"|format(results) }}{% else %}--{% endif %}
+                  </span>
+                  <span class="gauge-caption">OUT OF 100</span>
+                </div>
+              </div>
+
+              <div class="result-status-pill" id="result-status-pill">
+                {% if results is not none %}
+                  Prediction Complete
+                {% else %}
+                  Submit form to predict
+                {% endif %}
+              </div>
+
+              <div class="comparison-bars">
+                <div class="cmp-row">
+                  <div class="cmp-head">
+                    <span>Predicted Math Score</span>
+                    <span id="cmp-math-text">{% if results is not none %}{{ "%.1f"|format(results) }} / 100{% else %}--{% endif %}</span>
+                  </div>
+                  <div class="cmp-track">
+                    <div class="cmp-fill" id="cmp-math-fill" style="width: {{ results if results is not none else 0 }}%;"></div>
+                  </div>
+                </div>
+
+                <div class="cmp-row">
+                  <div class="cmp-head">
+                    <span>Cohort Average Math</span>
+                    <span>{{ stats.avg_math }} / 100</span>
+                  </div>
+                  <div class="cmp-track">
+                    <div class="cmp-fill is-cohort" style="width: {{ stats.avg_math }}%;"></div>
+                  </div>
+                </div>
+
+                <div class="cmp-row">
+                  <div class="cmp-head">
+                    <span>Student 3-Subject Mean</span>
+                    <span id="cmp-avg-text">--</span>
+                  </div>
+                  <div class="cmp-track">
+                    <div class="cmp-fill" id="cmp-avg-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: SCHEDULE ==================== -->
+        <section class="view-section" data-view="schedule">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Study &amp; Exam Prep Schedule</h2>
+              <button type="button" class="btn-primary-pill" data-view-target="predictor">Open Predictor</button>
+            </div>
+            <div class="subpage-grid">
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">10:00 — Math Score Modeling</p>
+                  <p class="mentor-role">Analyze how Reading &amp; Writing scores drive Math outcomes.</p>
+                </div>
+                <span class="score-badge">Active</span>
+              </div>
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">11:00 — Reading Comprehension</p>
+                  <p class="mentor-role">Cohort average: {{ stats.avg_reading }} · Pass rate: {{ stats.pass_reading }}%</p>
+                </div>
+                <span class="score-badge">Daily</span>
+              </div>
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">12:00 — Writing Fluency Practice</p>
+                  <p class="mentor-role">Cohort average: {{ stats.avg_writing }} · Pass rate: {{ stats.pass_writing }}%</p>
+                </div>
+                <span class="score-badge">Daily</span>
+              </div>
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">13:45 — Test Preparation Review</p>
+                  <p class="mentor-role">Students completing prep average +5.6 higher math scores.</p>
+                </div>
+                <span class="score-badge">Recommended</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: MATERIALS ==================== -->
+        <section class="view-section" data-view="materials">
+          <div class="subpage-grid">
+            <div class="card kpi-tile">
+              <h2 class="card-title">Model Architecture</h2>
+              <div class="kpi-num">LinearRegression</div>
+              <p class="kpi-desc">Serialized in `artifacts/model.pkl` with 19 encoded numerical and categorical input features.</p>
+            </div>
+            <div class="card kpi-tile">
+              <h2 class="card-title">Preprocessing Pipeline</h2>
+              <div class="kpi-num">ColumnTransformer</div>
+              <p class="kpi-desc">Median imputation + StandardScaler for numerical scores; Most-frequent + OneHotEncoder for demographics.</p>
+            </div>
+            <div class="card kpi-tile">
+              <h2 class="card-title">Training Dataset</h2>
+              <div class="kpi-num">{{ stats.total_students }} Rows</div>
+              <p class="kpi-desc">80/20 train-test split stored in `artifacts/train.csv` and `artifacts/test.csv`, target: `math_score`.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: FORUM ==================== -->
+        <section class="view-section" data-view="forum">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Mentor Notes &amp; Study Forum</h2>
+              <button type="button" class="btn-outline-pill" data-toast="Posted question to Mathematics Mentor channel">New Topic</button>
+            </div>
+            <div class="mentors-list">
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">Mary Johnson (mentor) — Why Reading &amp; Writing predict Math</p>
+                  <p class="mentor-role">Strong literacy scores correlate closely with quantitative word-problem accuracy across all 5 ethnicity groups.</p>
+                </div>
+              </div>
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">James Brown — Test Preparation Course Impact</p>
+                  <p class="mentor-role">Only {{ stats.prep_completed_pct }}% of the cohort completed test prep, yet those students score significantly higher across all 3 exams.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: ASSESSMENTS ==================== -->
+        <section class="view-section" data-view="assessments">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Cohort Assessment Benchmarks</h2>
+                <div class="calendar-subtitle">Mean exam scores across {{ stats.total_students }} students by Ethnicity Group</div>
+              </div>
+              <button type="button" class="btn-primary-pill" data-view-target="predictor">Predict Custom Student</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="table-clean">
+                <thead>
+                  <tr>
+                    <th>Cohort Group</th>
+                    <th>Math Mean</th>
+                    <th>Reading Mean</th>
+                    <th>Writing Mean</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in stats.by_ethnicity %}
+                  <tr>
+                    <td><strong>{{ row.label }}</strong></td>
+                    <td>{{ row.math }}</td>
+                    <td>{{ row.reading }}</td>
+                    <td>{{ row.writing }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: SETTINGS ==================== -->
+        <section class="view-section" data-view="settings">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Student Profile &amp; Dashboard Preferences</h2>
+            </div>
+            <div class="subpage-grid">
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">Active Student Profile</p>
+                  <p class="mentor-role">Grace Stanley · Target Math Score: 80.0 (Honors Tier)</p>
+                </div>
+                <span class="score-badge">Light Mode</span>
+              </div>
+              <div class="mentor-card">
+                <div>
+                  <p class="mentor-name">Prediction Endpoint</p>
+                  <p class="mentor-role">Connected to `/predictdata` and `/api/predict`</p>
+                </div>
+                <span class="score-badge">Ready</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+  <script id="dashboard-stats-json" type="application/json">{{ stats | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
